@@ -1,13 +1,12 @@
 {
   "name": "fb-automation-v2",
-  "version": "2.0.0",
-  "description": "Facebook Automation - Rebuilt for reliability",
-  "main": "src/main.js",
+  "version": "2.1.0",
+  "description": "Facebook Automation - Lightweight Node Web UI + Playwright",
+  "main": "src/server.js",
   "scripts": {
-    "start": "electron ."
+    "start": "node src/server.js"
   },
   "dependencies": {
-    "electron": "^29.4.6",
     "playwright": "^1.58.2"
   }
 }

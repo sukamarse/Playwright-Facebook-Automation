@@ -1,3 +1,4 @@
 {
-    "dataRoot": "C:\\Playwright"
+    "dataRoot": "C:\\Playwright",
+    "port": 3456
 }
