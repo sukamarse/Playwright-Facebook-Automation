@@ -158,22 +158,68 @@ Ngủ 30–90 phút → lặp lại
 
 ---
 
+## 🌐 Public Web UI qua Cloudflare Tunnel & Phân quyền Email
+
+Bạn có thể dùng luôn `cloudflared` trên máy Ubuntu (`192.168.1.11`) để forward ra tên miền và trỏ về máy Windows chạy bot (`192.168.1.99:3456`):
+
+```
+Người dùng (Internet)
+  → Cloudflare Access (xác thực email)
+  → Ubuntu (192.168.1.11 – cloudflared)
+  → Windows (192.168.1.99:3456 – FB Automation v2)
+```
+
+### 1. Cấu hình `src/config.json` trên máy Windows
+```json
+{
+    "dataRoot": "C:\\Playwright",
+    "host": "192.168.1.99",
+    "port": 3456,
+    "adminEmails": ["admin@gmail.com"],
+    "trustedProxyIps": ["192.168.1.11"],
+    "allowLocalAdmin": true
+}
+```
+
+### 2. Mở Firewall Windows chỉ cho máy Ubuntu
+Chạy PowerShell (Run as Administrator) trên máy Windows:
+```powershell
+New-NetFirewallRule -DisplayName "FB Automation from Ubuntu Tunnel" -Direction Inbound -Protocol TCP -LocalPort 3456 -RemoteAddress 192.168.1.11 -Action Allow
+```
+
+### 3. Thêm ingress trên Cloudflare Tunnel (`192.168.1.11`)
+Trỏ subdomain (VD: `fb-bot.yourdomain.com`) về `http://192.168.1.99:3456` và bật **Cloudflare Access** (Zero Trust) cho phép các email được duyệt đăng nhập.
+
+### 4. Phân quyền theo email (`Cf-Access-Authenticated-User-Email`)
+- **Admin** (mở trực tiếp tại `127.0.0.1` khi `allowLocalAdmin: true`, hoặc email nằm trong `adminEmails`): toàn quyền quản lý profile, proxy, ảnh, gán `ownerEmail`, chỉnh cài đặt chung, Start/Stop/Pause/Resume, mở Chrome thủ công và xem toàn bộ log.
+- **User thường** (email đã xác thực qua Cloudflare Access nhưng không nằm trong `adminEmails`):
+  - Chỉ nhìn thấy profile có `ownerEmail` khớp với email của họ (không thấy proxy, đường dẫn file, `webAppUrl`, `dataRoot` hay profile của người khác).
+  - Chỉ được chỉnh **khung giờ chạy (`startTime`–`endTime`) và thời gian nghỉ (`minPost`–`maxPost`)** của profile đó — cập nhật nóng (hot-update) ngay cho worker đang chạy.
+  - Chỉ xem trạng thái và log của profile mình phụ trách.
+
+---
+
 ## 📋 Cấu hình mặc định
 
 | Tham số | Mô tả | Mặc định |
 |---|---|---|
 | `dataRoot` | Thư mục lưu dữ liệu Chrome, ảnh, log, cấu hình | `C:\Playwright` |
-| `port` | Cổng HTTP cho Web UI nội bộ | `3456` |
-| Giờ bắt đầu | Giờ bot bắt đầu hoạt động | `06:45` |
-| Giờ kết thúc | Giờ bot dừng (hỗ trợ overnight) | `00:30` |
-| Nghỉ min (giây) | Thời gian nghỉ tối thiểu giữa 2 post | `180` |
-| Nghỉ max (giây) | Thời gian nghỉ tối đa giữa 2 post | `360` |
+| `host` | Địa chỉ IP server lắng nghe (`127.0.0.1` nội bộ hoặc IP LAN / `0.0.0.0`) | `127.0.0.1` |
+| `port` | Cổng HTTP cho Web UI | `3456` |
+| `adminEmails` | Danh sách email Admin (toàn quyền) | `[]` |
+| `trustedProxyIps` | IP reverse proxy / `cloudflared` được tin cậy gửi header Cloudflare Access | `["192.168.1.11"]` |
+| `allowLocalAdmin` | Cho phép mở `127.0.0.1` trên máy host với quyền Admin khi không có header CF | `true` |
+| Giờ bắt đầu | Giờ bot bắt đầu hoạt động (global) | `06:45` |
+| Giờ kết thúc | Giờ bot dừng (hỗ trợ overnight, global) | `00:30` |
+| Nghỉ min (giây) | Thời gian nghỉ tối thiểu giữa 2 post (global) | `180` |
+| Nghỉ max (giây) | Thời gian nghỉ tối đa giữa 2 post (global) | `360` |
 
 ---
 
 ## 🔐 Bảo mật
 
 - Server mặc định chỉ lắng nghe trên `127.0.0.1` (nội bộ máy chạy bot).
-- Thông tin proxy lưu plain text trong `profiles.json` — không chia sẻ file này.
+- Khi mở qua LAN cho `cloudflared`, mọi request từ IP ngoài `trustedProxyIps` bị chặn (`403`), và request từ proxy thiếu header `Cf-Access-Authenticated-User-Email` bị từ chối (`401`).
+- Thông tin proxy lưu plain text trong `profiles.json` — không chia sẻ file này. API và SSE cho user thường luôn lọc bỏ toàn bộ thông tin proxy, đường dẫn file local, `webAppUrl` và `config.json`.
 - Mỗi profile có thư mục Chrome riêng, session hoàn toàn tách biệt.
 - Mọi tên profile đều được escape HTML và xử lý bằng event delegation trên UI.

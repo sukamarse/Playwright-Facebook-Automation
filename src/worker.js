@@ -163,6 +163,13 @@ async function setupPage(page) {
 let isRunning = true;
 let isPaused = false;
 let hasStarted = false;
+let isSleepingOutsideHours = false;
+let liveSchedule = {
+    startTime: '',
+    endTime: '',
+    minPost: 180,
+    maxPost: 360,
+};
 
 function log(msg) {
     process.send?.({ type: 'log', msg });
@@ -652,6 +659,13 @@ async function runBot(config) {
         minPost, maxPost, userDataDir,
     } = config;
 
+    liveSchedule = {
+        startTime: startTime || '',
+        endTime: endTime || '',
+        minPost: parseInt(minPost, 10) || 180,
+        maxPost: parseInt(maxPost, 10) || 360,
+    };
+
     if (!fs.existsSync(userDataDir)) fs.mkdirSync(userDataDir, { recursive: true });
 
     const playwrightProxy = buildProxy(proxyObj);
@@ -679,10 +693,15 @@ async function runBot(config) {
             continue;
         }
 
-        if (!isTimeAllowed(startTime, endTime)) {
+        if (!isTimeAllowed(liveSchedule.startTime, liveSchedule.endTime)) {
             setStatus('sleeping');
-            log(`🌙 Ngoài khung giờ (${startTime}–${endTime}). Ngủ 10 phút...`);
-            await sleepLong(600_000);
+            log(`🌙 Ngoài khung giờ (${liveSchedule.startTime}–${liveSchedule.endTime}). Ngủ 10 phút...`);
+            isSleepingOutsideHours = true;
+            try {
+                await sleepLong(600_000);
+            } finally {
+                isSleepingOutsideHours = false;
+            }
             continue;
         }
 
@@ -794,7 +813,7 @@ async function runBot(config) {
                     setStatus('running');
                 }
 
-                if (!isTimeAllowed(startTime, endTime)) {
+                if (!isTimeAllowed(liveSchedule.startTime, liveSchedule.endTime)) {
                     log('⏰ Tới giờ nghỉ, dừng vòng này.');
                     break;
                 }
@@ -852,7 +871,7 @@ async function runBot(config) {
                 }
 
                 if (i < links.length - 1 && isRunning) {
-                    const wait = rand(minPost, maxPost);
+                    const wait = rand(liveSchedule.minPost, liveSchedule.maxPost);
                     log(`⏳ Nghỉ ${wait}s...`);
                     await sleep(wait * 1000);
                 }
@@ -906,6 +925,20 @@ process.on('message', async (msg) => {
             isRunning = true;
             wakeAll();
             break;
+        case 'update-schedule': {
+            if (typeof msg.startTime === 'string') liveSchedule.startTime = msg.startTime;
+            if (typeof msg.endTime === 'string') liveSchedule.endTime = msg.endTime;
+            const nextMin = parseInt(msg.minPost, 10);
+            const nextMax = parseInt(msg.maxPost, 10);
+            if (nextMin > 0) liveSchedule.minPost = nextMin;
+            if (nextMax > 0) liveSchedule.maxPost = nextMax;
+            log(`🔄 Cập nhật lịch chạy: ${liveSchedule.startTime}–${liveSchedule.endTime} | Nghỉ ${liveSchedule.minPost}–${liveSchedule.maxPost}s`);
+            // Only wake immediately if sleeping outside active hours; never interrupt an active post delay
+            if (isSleepingOutsideHours) {
+                wakeAll();
+            }
+            break;
+        }
     }
 });
 

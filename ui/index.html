@@ -28,7 +28,7 @@
     color: var(--text);
     font-size: 14px;
     padding: 16px;
-    max-width: 860px;
+    max-width: 880px;
     margin: 0 auto;
     user-select: none;
   }
@@ -40,7 +40,9 @@
   .header-top {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
   }
   .header h1 {
     font-size: 20px;
@@ -53,7 +55,7 @@
     font-size: 11px;
     margin-top: 2px;
   }
-  .conn-badge {
+  .pill {
     font-size: 11px;
     font-weight: 600;
     padding: 2px 8px;
@@ -61,14 +63,10 @@
     background: #e9ecef;
     color: var(--text-sub);
   }
-  .conn-badge.online {
-    background: #e6f6ec;
-    color: #157a3c;
-  }
-  .conn-badge.offline {
-    background: #fdebec;
-    color: #b81d38;
-  }
+  .pill.online  { background: #e6f6ec; color: #157a3c; }
+  .pill.offline { background: #fdebec; color: #b81d38; }
+  .pill.admin   { background: #ede9fe; color: #5b21b6; }
+  .pill.user    { background: #e7f1ff; color: #0c56b8; }
 
   .card {
     background: var(--surface);
@@ -137,7 +135,7 @@
   .btn-block   { width: 100%; justify-content: center; font-size: 15px; padding: 11px; }
 
   #profileList {
-    max-height: 280px;
+    max-height: 290px;
     overflow-y: auto;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -155,7 +153,25 @@
   .profile-row:hover { background: #f0f4ff; }
 
   .profile-check { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; accent-color: var(--primary); }
-  .profile-name  { flex: 1; font-weight: 600; font-size: 13px; cursor: pointer; user-select: text; word-break: break-word; }
+  .profile-main { flex: 1; min-width: 0; }
+  .profile-name { font-weight: 600; font-size: 13px; cursor: pointer; user-select: text; word-break: break-word; }
+  .profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+  .meta-tag {
+    background: #eef1f5;
+    padding: 1px 6px;
+    border-radius: 4px;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .badge {
     font-size: 10px;
     font-weight: 700;
@@ -188,6 +204,49 @@
   .flex   { display: flex; gap: 8px; align-items: center; }
   .flex-between { display: flex; justify-content: space-between; align-items: center; }
 
+  details.advanced {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  details.advanced summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+
+  .user-profile-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fafbfc;
+    margin-bottom: 10px;
+  }
+  .user-profile-card:last-child { margin-bottom: 0; }
+  .user-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .user-status-label {
+    font-size: 12px;
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .user-save-msg {
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  .user-save-msg.ok  { color: var(--green); }
+  .user-save-msg.err { color: var(--red); }
+
   .modal-overlay, .profile-settings-overlay {
     display: none;
     position: fixed; inset: 0;
@@ -201,14 +260,15 @@
     background: var(--surface);
     border-radius: var(--radius);
     padding: 20px;
-    width: 340px;
+    width: 360px;
+    max-width: calc(100vw - 24px);
     box-shadow: 0 8px 32px rgba(0,0,0,.18);
   }
   .modal-title {
     font-size: 15px;
     font-weight: 700;
     color: var(--primary);
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .modal-field { margin-bottom: 12px; }
 
@@ -231,11 +291,7 @@
   #log .log-ok   { color: #56d364; }
   #log .log-info { color: #79c0ff; }
 
-  .log-controls {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-  }
+  .log-controls { display: flex; justify-content: flex-end; gap: 6px; }
 
   .profile-toolbar {
     display: flex;
@@ -267,17 +323,14 @@
     flex-shrink: 0;
   }
   .btn-icon:hover { background: #dee2e6; opacity: 1; }
-  .btn-pause-ctrl {
-    font-size: 11px;
-    padding: 4px 8px;
-    flex-shrink: 0;
-  }
+  .btn-pause-ctrl { font-size: 11px; padding: 4px 8px; flex-shrink: 0; }
 
   .profile-settings-box {
     background: var(--surface);
     border-radius: var(--radius);
     padding: 18px 20px 16px;
-    width: 310px;
+    width: 340px;
+    max-width: calc(100vw - 24px);
     box-shadow: 0 8px 32px rgba(0,0,0,.2);
   }
   .ps-title {
@@ -298,32 +351,135 @@
 <div class="header">
   <div class="header-top">
     <h1>⚡ FB Automation v2</h1>
-    <span id="connBadge" class="conn-badge">● Đang kết nối...</span>
+    <span id="connBadge" class="pill">● Đang kết nối...</span>
+    <span id="roleBadge" class="pill" style="display:none"></span>
   </div>
   <small>Lightweight Node.js Web UI + Playwright &nbsp;|&nbsp; Non-headless Chrome</small>
 </div>
 
-<!-- 1. PROFILES -->
-<div class="card">
-  <div class="card-title"><span class="section-index">1</span> Quản lý Profile &amp; Đăng nhập</div>
-  <div class="profile-toolbar">
-    <div class="flex">
-      <button class="btn-green" id="btnAddProfile">➕ Thêm</button>
-      <button class="btn-red" id="btnDeleteSelected">🗑 Xóa</button>
-      <button class="btn-gray" id="btnSelectAll">☑ Chọn tất</button>
+<!-- ════════════ ADMIN VIEW ════════════ -->
+<div id="adminMain" style="display:none">
+
+  <!-- 1. PROFILES -->
+  <div class="card">
+    <div class="card-title"><span class="section-index">1</span> Quản lý Profile &amp; Đăng nhập</div>
+    <div class="profile-toolbar">
+      <div class="flex">
+        <button class="btn-green" id="btnAddProfile">➕ Thêm</button>
+        <button class="btn-red" id="btnDeleteSelected">🗑 Xóa</button>
+        <button class="btn-gray" id="btnSelectAll">☑ Chọn tất</button>
+      </div>
+      <small id="profileCount" style="color:var(--text-sub)">0 profile</small>
     </div>
-    <small id="profileCount" style="color:var(--text-sub)">0 profile</small>
+    <div id="profileList"></div>
   </div>
-  <div id="profileList"></div>
+
+  <!-- 2. DATA SOURCE & SERVER CONFIG -->
+  <div class="card">
+    <div class="card-title"><span class="section-index">2</span> Nguồn Data &amp; Thư mục dữ liệu</div>
+    <div style="margin-bottom:10px">
+      <label class="field-label">URL Google Apps Script</label>
+      <input type="text" id="webAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+    </div>
+    <div>
+      <label class="field-label">Thư mục lưu dữ liệu (dataRoot)</label>
+      <div class="flex">
+        <input type="text" id="dataRoot" placeholder="C:\Playwright">
+        <button class="btn-primary" id="btnSaveConfig" style="flex-shrink:0">💾 Lưu</button>
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>🌐 Cấu hình Tunnel &amp; Phân quyền (Admin)</summary>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div>
+          <label class="field-label">Host lắng nghe (khởi động lại sau khi đổi)</label>
+          <input type="text" id="cfgHost" placeholder="127.0.0.1 hoặc 0.0.0.0">
+        </div>
+        <div>
+          <label class="field-label">Trusted Proxy IPs (cách nhau dấu phẩy)</label>
+          <input type="text" id="cfgTrustedIps" placeholder="192.168.1.11">
+        </div>
+      </div>
+      <div style="margin-bottom:8px">
+        <label class="field-label">Admin Emails (cách nhau dấu phẩy)</label>
+        <input type="text" id="cfgAdminEmails" placeholder="admin@gmail.com">
+      </div>
+      <div class="flex-between">
+        <small style="color:var(--text-sub)">Đổi <code>host</code>/<code>port</code> cần khởi động lại <code>npm start</code>.</small>
+        <button class="btn-primary" id="btnSaveAccessCfg" style="font-size:12px;padding:6px 10px">💾 Lưu phân quyền</button>
+      </div>
+    </details>
+  </div>
+
+  <!-- 3. SCHEDULE (GLOBAL) -->
+  <div class="card">
+    <div class="card-title"><span class="section-index">3</span> Lịch &amp; Tốc độ mặc định (Global)</div>
+    <div class="flex" style="margin-bottom:14px; flex-wrap:wrap; gap:14px">
+      <div>
+        <label class="field-label">🕐 Giờ bắt đầu</label>
+        <input type="text" id="startTime" value="06:45" maxlength="5" style="width:85px; font-weight:700; font-size:15px; text-align:center">
+      </div>
+      <div style="align-self:flex-end; padding-bottom:8px; color:var(--text-sub); font-weight:700">đến</div>
+      <div>
+        <label class="field-label">🕐 Giờ kết thúc</label>
+        <input type="text" id="endTime" value="00:30" maxlength="5" style="width:85px; font-weight:700; font-size:15px; text-align:center">
+      </div>
+      <div style="align-self:flex-end; padding-bottom:6px">
+        <small style="color:var(--text-sub)">Format 24h, VD: 00:30</small>
+      </div>
+    </div>
+    <div class="flex" style="flex-wrap:wrap; gap:14px">
+      <div>
+        <label class="field-label">⏳ Nghỉ giữa các Post (giây)</label>
+        <div class="flex">
+          <input type="number" id="minPost" value="180">
+          <span style="color:var(--text-sub); font-weight:700">–</span>
+          <input type="number" id="maxPost" value="360">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CONTROLS -->
+  <div class="flex" style="margin-bottom:12px; gap:8px">
+    <button id="btnStart" class="btn-primary btn-block" style="flex:3">▶ BẮT ĐẦU CHẠY ĐA LUỒNG</button>
+    <button id="btnStop" class="btn-red btn-block" disabled style="flex:1">⏹ DỪNG</button>
+  </div>
+
 </div>
 
-<!-- ADD PROFILE MODAL -->
+<!-- ════════════ USER VIEW (LIMITED) ════════════ -->
+<div id="userMain" style="display:none">
+  <div class="card">
+    <div class="card-title"><span class="section-index">1</span> Lịch chạy Profile của bạn</div>
+    <div id="userProfileList"></div>
+  </div>
+</div>
+
+<!-- ════════════ LOG (SHARED, ROLE-FILTERED BY SERVER) ════════════ -->
+<div class="card" id="logCard" style="padding:12px; display:none">
+  <div class="flex-between" style="margin-bottom:8px">
+    <div class="card-title" style="margin:0"><span class="section-index" style="background:var(--text-sub)">📋</span> Nhật ký hoạt động</div>
+    <div class="log-controls">
+      <button class="btn-gray" id="btnClearLog" style="font-size:11px; padding:4px 8px">🗑 Xóa</button>
+      <button class="btn-primary" id="btnOpenLogs" style="font-size:11px; padding:4px 8px; display:none">📁 Mở thư mục log</button>
+    </div>
+  </div>
+  <div id="log"></div>
+</div>
+
+<!-- ADD PROFILE MODAL (ADMIN) -->
 <div class="modal-overlay" id="addModal">
   <div class="modal-box">
     <div class="modal-title">➕ Thêm Profile mới</div>
     <div class="modal-field">
       <label class="field-label">Tên Profile</label>
       <input type="text" id="pName" placeholder="Nick 1, Account A...">
+    </div>
+    <div class="modal-field">
+      <label class="field-label">Email người được chỉnh lịch (Tùy chọn)</label>
+      <input type="text" id="pOwnerEmail" placeholder="nhanvien@gmail.com">
     </div>
     <div class="modal-title" style="font-size:13px; margin-bottom:10px; color:var(--purple)">🔒 Proxy (Tùy chọn)</div>
     <div class="grid-2" style="margin-bottom:10px">
@@ -341,75 +497,16 @@
   </div>
 </div>
 
-<!-- 2. DATA SOURCE & FOLDER -->
-<div class="card">
-  <div class="card-title"><span class="section-index">2</span> Nguồn Data &amp; Thư mục dữ liệu</div>
-  <div style="margin-bottom:10px">
-    <label class="field-label">URL Google Apps Script</label>
-    <input type="text" id="webAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
-  </div>
-  <div>
-    <label class="field-label">Thư mục lưu dữ liệu (dataRoot)</label>
-    <div class="flex">
-      <input type="text" id="dataRoot" placeholder="C:\Playwright">
-      <button class="btn-primary" id="btnSaveConfig" style="flex-shrink:0">💾 Lưu</button>
-    </div>
-  </div>
-</div>
-
-<!-- 3. SCHEDULE -->
-<div class="card">
-  <div class="card-title"><span class="section-index">3</span> Lịch &amp; Tốc độ</div>
-  <div class="flex" style="margin-bottom:14px; flex-wrap:wrap; gap:14px">
-    <div>
-      <label class="field-label">🕐 Giờ bắt đầu</label>
-      <input type="text" id="startTime" value="06:45" maxlength="5" style="width:85px; font-weight:700; font-size:15px; text-align:center">
-    </div>
-    <div style="align-self:flex-end; padding-bottom:8px; color:var(--text-sub); font-weight:700">đến</div>
-    <div>
-      <label class="field-label">🕐 Giờ kết thúc</label>
-      <input type="text" id="endTime" value="00:30" maxlength="5" style="width:85px; font-weight:700; font-size:15px; text-align:center">
-    </div>
-    <div style="align-self:flex-end; padding-bottom:6px">
-      <small style="color:var(--text-sub)">Format 24h, VD: 00:30</small>
-    </div>
-  </div>
-  <div class="flex" style="flex-wrap:wrap; gap:14px">
-    <div>
-      <label class="field-label">⏳ Nghỉ giữa các Post (giây)</label>
-      <div class="flex">
-        <input type="number" id="minPost" value="180">
-        <span style="color:var(--text-sub); font-weight:700">–</span>
-        <input type="number" id="maxPost" value="360">
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 4. CONTROLS -->
-<div class="flex" style="margin-bottom:12px; gap:8px">
-  <button id="btnStart" class="btn-primary btn-block" style="flex:3">▶ BẮT ĐẦU CHẠY ĐA LUỒNG</button>
-  <button id="btnStop" class="btn-red btn-block" disabled style="flex:1">⏹ DỪNG</button>
-</div>
-
-<!-- 5. LOG -->
-<div class="card" style="padding:12px">
-  <div class="flex-between" style="margin-bottom:8px">
-    <div class="card-title" style="margin:0"><span class="section-index" style="background:var(--text-sub)">5</span> Nhật ký hoạt động</div>
-    <div class="log-controls">
-      <button class="btn-gray" id="btnClearLog" style="font-size:11px; padding:4px 8px">🗑 Xóa</button>
-      <button class="btn-primary" id="btnOpenLogs" style="font-size:11px; padding:4px 8px">📁 Mở thư mục log</button>
-    </div>
-  </div>
-  <div id="log"></div>
-</div>
-
-<!-- PROFILE SETTINGS MODAL -->
+<!-- PROFILE SETTINGS MODAL (ADMIN) -->
 <div class="profile-settings-overlay" id="profileSettingsModal">
   <div class="profile-settings-box">
     <div class="ps-title">
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⚙️ <span id="psProfileName"></span></span>
       <button class="ps-close" id="btnClosePS">✕</button>
+    </div>
+    <div class="ps-section">
+      <div class="ps-label">📧 Email người được chỉnh lịch</div>
+      <input type="text" id="psOwnerEmail" placeholder="nhanvien@gmail.com (nhiều email cách nhau dấu phẩy)">
     </div>
     <div class="ps-section">
       <div class="ps-label">🖼 Ảnh đính kèm comment</div>
@@ -423,13 +520,23 @@
       </div>
     </div>
     <div class="ps-section">
-      <div class="ps-label">⏳ Delay giữa các post (giây)</div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <input type="number" id="psMinPost" placeholder="Min" style="width:70px;text-align:center;font-size:12px;padding:5px">
-        <span style="color:var(--text-sub);font-weight:700">–</span>
-        <input type="number" id="psMaxPost" placeholder="Max" style="width:70px;text-align:center;font-size:12px;padding:5px">
-        <span style="font-size:11px;color:var(--text-sub)">(trống = global)</span>
+      <div class="ps-label">🕐 Khung giờ &amp; Delay riêng (trống = global)</div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div>
+          <label class="field-label">Giờ bắt đầu</label>
+          <input type="text" id="psStartTime" maxlength="5" placeholder="Global" style="text-align:center;font-size:12px;padding:6px">
+        </div>
+        <div>
+          <label class="field-label">Giờ kết thúc</label>
+          <input type="text" id="psEndTime" maxlength="5" placeholder="Global" style="text-align:center;font-size:12px;padding:6px">
+        </div>
       </div>
+      <div class="flex" style="margin-bottom:10px">
+        <input type="number" id="psMinPost" placeholder="Min (s)" style="flex:1;width:auto;font-size:12px;padding:6px">
+        <span style="color:var(--text-sub);font-weight:700">–</span>
+        <input type="number" id="psMaxPost" placeholder="Max (s)" style="flex:1;width:auto;font-size:12px;padding:6px">
+      </div>
+      <button class="btn-primary" id="btnSavePsSchedule" style="width:100%;justify-content:center;font-size:12px;padding:7px">💾 Lưu lịch &amp; delay riêng</button>
     </div>
   </div>
 </div>
@@ -440,8 +547,10 @@
 const LOG_MAX_LINES = 500;
 const ACTIVE_STATUSES = new Set(['running', 'paused', 'sleeping']);
 
+let currentAuth = null; // { role: 'admin'|'user', email, isLocal }
 let profiles = {};
 let profileStatuses = {};
+let globalSettings = { startTime: '06:45', endTime: '00:30', minPost: 180, maxPost: 360 };
 const selectedProfiles = new Set();
 let psCurrentProfile = null;
 let allSelected = false;
@@ -473,18 +582,34 @@ async function apiJson(url, options = {}) {
 }
 
 function setRunningState(isRunning) {
-    $('btnStart').disabled = !!isRunning;
-    $('btnStop').disabled = !isRunning;
+    if ($('btnStart')) $('btnStart').disabled = !!isRunning;
+    if ($('btnStop')) $('btnStop').disabled = !isRunning;
 }
 
 function setConnBadge(online) {
     const badge = $('connBadge');
-    badge.className = `conn-badge ${online ? 'online' : 'offline'}`;
+    badge.className = `pill ${online ? 'online' : 'offline'}`;
     badge.textContent = online ? '● Đã kết nối' : '● Mất kết nối';
+}
+
+function applyAuthView(auth) {
+    currentAuth = auth;
+    const isAdmin = auth.role === 'admin';
+    const roleBadge = $('roleBadge');
+    roleBadge.style.display = '';
+    roleBadge.className = `pill ${isAdmin ? 'admin' : 'user'}`;
+    roleBadge.textContent = isAdmin ? `👑 Admin (${auth.email})` : `👤 ${auth.email}`;
+
+    $('adminMain').style.display = isAdmin ? '' : 'none';
+    $('userMain').style.display = isAdmin ? 'none' : '';
+    $('logCard').style.display = '';
+    $('btnOpenLogs').style.display = isAdmin ? '' : 'none';
 }
 
 function applySettingsToForm(settings) {
     if (!settings) return;
+    globalSettings = { ...globalSettings, ...settings };
+    if (currentAuth?.role !== 'admin') return;
     const active = document.activeElement;
     if (active !== $('webAppUrl')) $('webAppUrl').value = settings.webAppUrl || '';
     if (active !== $('startTime')) $('startTime').value = settings.startTime || '06:45';
@@ -494,10 +619,12 @@ function applySettingsToForm(settings) {
 }
 
 function applyConfigToForm(cfg) {
-    if (!cfg) return;
-    if (document.activeElement !== $('dataRoot')) {
-        $('dataRoot').value = cfg.dataRoot || '';
-    }
+    if (!cfg || currentAuth?.role !== 'admin') return;
+    const active = document.activeElement;
+    if (active !== $('dataRoot')) $('dataRoot').value = cfg.dataRoot || '';
+    if (active !== $('cfgHost')) $('cfgHost').value = cfg.host || '127.0.0.1';
+    if (active !== $('cfgTrustedIps')) $('cfgTrustedIps').value = (cfg.trustedProxyIps || []).join(', ');
+    if (active !== $('cfgAdminEmails')) $('cfgAdminEmails').value = (cfg.adminEmails || []).join(', ');
 }
 
 function syncSelectAllButton() {
@@ -507,10 +634,14 @@ function syncSelectAllButton() {
 }
 
 function renderProfiles() {
+    if (currentAuth?.role === 'user') {
+        renderUserProfiles();
+        return;
+    }
+
     const list = $('profileList');
     const names = Object.keys(profiles);
 
-    // Prune deleted profiles from local selection
     for (const s of Array.from(selectedProfiles)) {
         if (!Object.prototype.hasOwnProperty.call(profiles, s)) {
             selectedProfiles.delete(s);
@@ -528,18 +659,27 @@ function renderProfiles() {
     list.innerHTML = names.map(name => {
         const p = profiles[name] || {};
         const hasProxy = !!(p.proxy && p.proxy.ip);
-        const hasCustom = !!(p.image || p.minPost || p.maxPost);
+        const hasCustom = !!(p.image || p.minPost || p.maxPost || p.startTime || p.endTime);
         const status = profileStatuses[name] || 'stopped';
         const isChecked = selectedProfiles.has(name);
         const canPauseCtrl = ACTIVE_STATUSES.has(status);
         const isPaused = status === 'paused';
         const escaped = escapeHtml(name);
 
+        const metaParts = [];
+        if (p.ownerEmail) metaParts.push(`<span class="meta-tag" title="${escapeHtml(p.ownerEmail)}">👤 ${escapeHtml(p.ownerEmail)}</span>`);
+        if (p.startTime || p.endTime) {
+            metaParts.push(`<span class="meta-tag">🕐 ${escapeHtml(p.startTime || globalSettings.startTime)}–${escapeHtml(p.endTime || globalSettings.endTime)}</span>`);
+        }
+
         return `
         <div class="profile-row" data-profile="${escaped}">
             <span class="profile-status-dot dot-${escapeHtml(status)}" data-role="dot" title="${escapeHtml(status)}"></span>
             <input type="checkbox" class="profile-check" data-action="check" ${isChecked ? 'checked' : ''}>
-            <span class="profile-name" data-action="toggle-check">${escaped}</span>
+            <div class="profile-main">
+                <div class="profile-name" data-action="toggle-check">${escaped}</div>
+                ${metaParts.length ? `<div class="profile-meta">${metaParts.join('')}</div>` : ''}
+            </div>
             <span class="badge ${hasProxy ? 'badge-proxy' : 'badge-direct'}">${hasProxy ? 'Proxy' : 'Gốc'}</span>
             ${hasCustom ? '<span style="font-size:10px;color:var(--primary)" title="Có cài đặt riêng">●</span>' : ''}
             ${canPauseCtrl ? `<button class="btn-pause-ctrl ${isPaused ? 'btn-green' : 'btn-orange'}" data-action="${isPaused ? 'resume' : 'pause'}" title="${isPaused ? 'Tiếp tục' : 'Tạm dừng'}">${isPaused ? '▶' : '⏸'}</button>` : ''}
@@ -549,9 +689,73 @@ function renderProfiles() {
     }).join('');
 }
 
+function renderUserProfiles() {
+    const container = $('userProfileList');
+    const names = Object.keys(profiles);
+
+    if (names.length === 0) {
+        container.innerHTML = `<div style="padding:22px;text-align:center;color:var(--text-sub);font-size:13px">Chưa có profile nào được gán cho email <strong>${escapeHtml(currentAuth?.email || '')}</strong>.<br>Vui lòng liên hệ Admin để được cấp quyền.</div>`;
+        return;
+    }
+
+    container.innerHTML = names.map(name => {
+        const p = profiles[name] || {};
+        const status = profileStatuses[name] || 'stopped';
+        const escaped = escapeHtml(name);
+        return `
+        <div class="user-profile-card" data-profile="${escaped}">
+            <div class="user-card-head">
+                <strong style="font-size:15px">${escaped}</strong>
+                <span class="user-status-label">
+                    <span class="profile-status-dot dot-${escapeHtml(status)}" data-role="dot" title="${escapeHtml(status)}"></span>
+                    <span data-role="status-text">${escapeHtml(status)}</span>
+                </span>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px">
+                <div>
+                    <label class="field-label">🕐 Giờ bắt đầu (trống = mặc định ${escapeHtml(globalSettings.startTime)})</label>
+                    <input type="text" data-field="startTime" maxlength="5" placeholder="${escapeHtml(globalSettings.startTime)}" value="${escapeHtml(p.startTime || '')}" style="text-align:center;font-weight:700">
+                </div>
+                <div>
+                    <label class="field-label">🕐 Giờ kết thúc (trống = mặc định ${escapeHtml(globalSettings.endTime)})</label>
+                    <input type="text" data-field="endTime" maxlength="5" placeholder="${escapeHtml(globalSettings.endTime)}" value="${escapeHtml(p.endTime || '')}" style="text-align:center;font-weight:700">
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:12px">
+                <div>
+                    <label class="field-label">⏳ Nghỉ tối thiểu (giây)</label>
+                    <input type="number" data-field="minPost" placeholder="${escapeHtml(globalSettings.minPost)}" value="${escapeHtml(p.minPost || '')}" style="width:100%">
+                </div>
+                <div>
+                    <label class="field-label">⏳ Nghỉ tối đa (giây)</label>
+                    <input type="number" data-field="maxPost" placeholder="${escapeHtml(globalSettings.maxPost)}" value="${escapeHtml(p.maxPost || '')}" style="width:100%">
+                </div>
+            </div>
+            <div class="flex">
+                <button class="btn-primary" data-action="user-save-schedule">💾 Lưu lịch chạy</button>
+                <span class="user-save-msg" data-role="save-msg"></span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
 function updateProfileRowStatus(name, status) {
     profileStatuses[name] = status;
-    // Re-render row controls cleanly if status changed between active/stopped or paused/running
+
+    if (currentAuth?.role === 'user') {
+        const cards = $('userProfileList').querySelectorAll('.user-profile-card');
+        for (const card of cards) {
+            if (card.dataset.profile === name) {
+                const dot = card.querySelector('[data-role="dot"]');
+                const label = card.querySelector('[data-role="status-text"]');
+                if (dot) { dot.className = `profile-status-dot dot-${status}`; dot.title = status; }
+                if (label) label.textContent = status;
+                break;
+            }
+        }
+        return;
+    }
+
     const rows = $('profileList').querySelectorAll('.profile-row');
     let targetRow = null;
     for (const row of rows) {
@@ -633,6 +837,7 @@ function connectSSE() {
     es.addEventListener('init', (e) => {
         const data = JSON.parse(e.data);
         setConnBadge(true);
+        applyAuthView(data.auth || { role: 'user', email: '' });
         profiles = data.profiles || {};
         profileStatuses = data.statuses || {};
         setRunningState(data.isRunning);
@@ -659,8 +864,12 @@ function connectSSE() {
 
     es.addEventListener('profiles', (e) => {
         profiles = JSON.parse(e.data) || {};
+        // Avoid wiping out an input a regular user is actively editing
+        if (currentAuth?.role === 'user' && $('userProfileList').contains(document.activeElement)) {
+            return;
+        }
         renderProfiles();
-        if (psCurrentProfile && profiles[psCurrentProfile]) {
+        if (psCurrentProfile && profiles[psCurrentProfile] && currentAuth?.role === 'admin') {
             syncProfileSettingsModal(psCurrentProfile);
         } else if (psCurrentProfile && !profiles[psCurrentProfile]) {
             closeProfileSettings();
@@ -669,6 +878,9 @@ function connectSSE() {
 
     es.addEventListener('settings', (e) => {
         applySettingsToForm(JSON.parse(e.data));
+        if (currentAuth?.role === 'user' && !$('userProfileList').contains(document.activeElement)) {
+            renderUserProfiles();
+        }
     });
 
     es.addEventListener('config', (e) => {
@@ -676,7 +888,7 @@ function connectSSE() {
     });
 }
 
-// ── Profile list event delegation (zero inline onclick) ──
+// ── Admin Profile List Event Delegation ──
 $('profileList').addEventListener('change', (e) => {
     const cb = e.target.closest('input[data-action="check"]');
     if (!cb) return;
@@ -723,7 +935,44 @@ $('profileList').addEventListener('click', async (e) => {
     }
 });
 
-// ── Toolbar actions ──
+// ── User Profile List Event Delegation ──
+$('userProfileList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action="user-save-schedule"]');
+    if (!btn) return;
+    const card = btn.closest('.user-profile-card');
+    const name = card?.dataset.profile;
+    if (!name) return;
+
+    const msgEl = card.querySelector('[data-role="save-msg"]');
+    const startTime = card.querySelector('[data-field="startTime"]').value.trim();
+    const endTime = card.querySelector('[data-field="endTime"]').value.trim();
+    const minRaw = card.querySelector('[data-field="minPost"]').value.trim();
+    const maxRaw = card.querySelector('[data-field="maxPost"]').value.trim();
+
+    btn.disabled = true;
+    msgEl.textContent = '';
+    try {
+        profiles = await apiJson(`/api/profiles/${encodeURIComponent(name)}/schedule`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+                startTime: startTime || null,
+                endTime: endTime || null,
+                minPost: minRaw ? parseInt(minRaw, 10) : null,
+                maxPost: maxRaw ? parseInt(maxRaw, 10) : null,
+            }),
+        });
+        msgEl.className = 'user-save-msg ok';
+        msgEl.textContent = '✅ Đã lưu lịch chạy';
+        setTimeout(() => { if (msgEl.textContent.startsWith('✅')) msgEl.textContent = ''; }, 3000);
+    } catch (err) {
+        msgEl.className = 'user-save-msg err';
+        msgEl.textContent = `❌ ${err.message}`;
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+// ── Admin Toolbar Actions ──
 $('btnAddProfile').addEventListener('click', showAddModal);
 $('btnCancelAdd').addEventListener('click', closeModal);
 $('btnConfirmAdd').addEventListener('click', confirmAdd);
@@ -731,7 +980,7 @@ $('btnDeleteSelected').addEventListener('click', deleteSelected);
 $('btnSelectAll').addEventListener('click', toggleSelectAll);
 
 function showAddModal() {
-    ['pName', 'pIp', 'pPort', 'pUser', 'pPass'].forEach(id => { $(id).value = ''; });
+    ['pName', 'pOwnerEmail', 'pIp', 'pPort', 'pUser', 'pPass'].forEach(id => { $(id).value = ''; });
     $('addModal').classList.add('open');
     setTimeout(() => $('pName').focus(), 80);
 }
@@ -751,7 +1000,11 @@ async function confirmAdd() {
     try {
         profiles = await apiJson('/api/profiles', {
             method: 'POST',
-            body: JSON.stringify({ name, proxy }),
+            body: JSON.stringify({
+                name,
+                ownerEmail: $('pOwnerEmail').value.trim(),
+                proxy,
+            }),
         });
         renderProfiles();
         closeModal();
@@ -778,25 +1031,26 @@ async function deleteSelected() {
 
 function toggleSelectAll() {
     const names = Object.keys(profiles);
-    if (allSelected) {
-        selectedProfiles.clear();
-    } else {
-        names.forEach(n => selectedProfiles.add(n));
-    }
+    if (allSelected) selectedProfiles.clear();
+    else names.forEach(n => selectedProfiles.add(n));
     renderProfiles();
 }
 
-// ── Profile Settings modal ──
+// ── Profile Settings Modal (Admin) ──
 function syncProfileSettingsModal(name) {
     const p = profiles[name];
     if (!p) return;
     $('psProfileName').textContent = name;
+
+    if (document.activeElement !== $('psOwnerEmail')) $('psOwnerEmail').value = p.ownerEmail || '';
 
     const imgFile = p.image ? p.image.split(/[\\/]/).pop() : null;
     $('psImgLabel').textContent = imgFile || 'Chưa có ảnh';
     $('psImgLabel').style.color = imgFile ? 'var(--green)' : 'var(--text-sub)';
     $('psRemoveImgBtn').style.display = imgFile ? '' : 'none';
 
+    if (document.activeElement !== $('psStartTime')) $('psStartTime').value = p.startTime || '';
+    if (document.activeElement !== $('psEndTime')) $('psEndTime').value = p.endTime || '';
     if (document.activeElement !== $('psMinPost')) $('psMinPost').value = p.minPost || '';
     if (document.activeElement !== $('psMaxPost')) $('psMaxPost').value = p.maxPost || '';
 }
@@ -816,6 +1070,20 @@ $('btnClosePS').addEventListener('click', closeProfileSettings);
 $('psPickImgBtn').addEventListener('click', () => {
     $('psImgInput').value = '';
     $('psImgInput').click();
+});
+
+$('psOwnerEmail').addEventListener('blur', async () => {
+    const name = psCurrentProfile;
+    if (!name) return;
+    try {
+        profiles = await apiJson(`/api/profiles/${encodeURIComponent(name)}/owner`, {
+            method: 'PATCH',
+            body: JSON.stringify({ ownerEmail: $('psOwnerEmail').value.trim() }),
+        });
+        renderProfiles();
+    } catch (err) {
+        alert(`Lỗi lưu email quản lý: ${err.message}`);
+    }
 });
 
 $('psImgInput').addEventListener('change', async () => {
@@ -853,34 +1121,33 @@ $('psRemoveImgBtn').addEventListener('click', async () => {
     }
 });
 
-async function psAutoSaveDelay() {
+$('btnSavePsSchedule').addEventListener('click', async () => {
     const name = psCurrentProfile;
     if (!name) return;
-    const minVal = parseInt($('psMinPost').value, 10) || null;
-    const maxVal = parseInt($('psMaxPost').value, 10) || null;
-    if (minVal && maxVal && minVal > maxVal) {
-        $('psMinPost').style.borderColor = 'var(--red)';
-        $('psMaxPost').style.borderColor = 'var(--red)';
-        return;
-    }
-    $('psMinPost').style.borderColor = '';
-    $('psMaxPost').style.borderColor = '';
+    const startTime = $('psStartTime').value.trim();
+    const endTime = $('psEndTime').value.trim();
+    const minRaw = $('psMinPost').value.trim();
+    const maxRaw = $('psMaxPost').value.trim();
     try {
-        profiles = await apiJson(`/api/profiles/${encodeURIComponent(name)}/delay`, {
+        profiles = await apiJson(`/api/profiles/${encodeURIComponent(name)}/schedule`, {
             method: 'PATCH',
-            body: JSON.stringify({ minPost: minVal, maxPost: maxVal }),
+            body: JSON.stringify({
+                startTime: startTime || null,
+                endTime: endTime || null,
+                minPost: minRaw ? parseInt(minRaw, 10) : null,
+                maxPost: maxRaw ? parseInt(maxRaw, 10) : null,
+            }),
         });
         renderProfiles();
+        alert('Đã lưu lịch & delay riêng!');
     } catch (err) {
-        alert(`Lỗi lưu delay: ${err.message}`);
+        alert(`Lỗi lưu lịch: ${err.message}`);
     }
-}
+});
 
-$('psMinPost').addEventListener('blur', psAutoSaveDelay);
-$('psMaxPost').addEventListener('blur', psAutoSaveDelay);
-
-// ── Shared Settings & Config ──
+// ── Shared Settings & Server Config (Admin) ──
 async function saveSettingsToServer() {
+    if (currentAuth?.role !== 'admin') return;
     try {
         await apiJson('/api/settings', {
             method: 'PUT',
@@ -916,7 +1183,23 @@ $('btnSaveConfig').addEventListener('click', async () => {
     }
 });
 
-// ── Bot control ──
+$('btnSaveAccessCfg').addEventListener('click', async () => {
+    try {
+        await apiJson('/api/config', {
+            method: 'PUT',
+            body: JSON.stringify({
+                host: $('cfgHost').value.trim() || '127.0.0.1',
+                trustedProxyIps: $('cfgTrustedIps').value.trim(),
+                adminEmails: $('cfgAdminEmails').value.trim(),
+            }),
+        });
+        alert('Đã lưu cấu hình Tunnel & phân quyền!\n(Nếu đổi host/port, hãy khởi động lại npm start.)');
+    } catch (err) {
+        alert(`Lỗi lưu phân quyền: ${err.message}`);
+    }
+});
+
+// ── Bot Control (Admin) ──
 $('btnStart').addEventListener('click', async () => {
     const selected = Array.from(selectedProfiles);
     if (!selected.length) return alert('Vui lòng tick chọn ít nhất 1 Profile!');
